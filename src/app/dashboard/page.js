@@ -8,9 +8,11 @@ export default function Dashboard() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [items, setItems] = useState([]);
+  const [newItemName, setNewItemName] = useState('');
   const [loading, setLoading] = useState(true);
-  
-  // Chat uchun holatlar
+  const [adding, setAdding] = useState(false);
+
+  // Chat (Xabarlar) uchun holatlar
   const [selectedItem, setSelectedItem] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
@@ -40,20 +42,26 @@ export default function Dashboard() {
     setLoading(false);
   };
 
-  // Buyumni o'chirish funksiyasi
-  const deleteItem = async (itemId) => {
-    if (!confirm("Rostdan ham bu buyumni o'chirmoqchimisiz?")) return;
-    
-    const { error } = await supabase.from('items').delete().eq('id', itemId);
+  // Yangi buyum qo'shish
+  const handleAddItem = async (e) => {
+    e.preventDefault();
+    if (!newItemName.trim()) return;
+    setAdding(true);
+
+    const { error } = await supabase
+      .from('items')
+      .insert([{ name: newItemName, user_id: user.id }]);
+
     if (!error) {
-      setItems(items.filter(item => item.id !== itemId));
-      if (selectedItem?.id === itemId) setSelectedItem(null);
+      setNewItemName('');
+      fetchItems(user.id);
     } else {
-      alert("O'chirishda xatolik: " + error.message);
+      alert("Xatolik: " + error.message);
     }
+    setAdding(false);
   };
 
-  // Xabarlar oynasini ochish
+  // Xabarlarni ochish
   const openChat = async (item) => {
     setSelectedItem(item);
     setMessages([]); 
@@ -73,8 +81,6 @@ export default function Dashboard() {
     if (!newMessage.trim() || !selectedItem) return;
 
     setSending(true);
-    
-    // Bazaga xabarni yozish
     const { error } = await supabase
       .from('messages')
       .insert([{ item_id: selectedItem.id, content: newMessage }]);
@@ -83,7 +89,6 @@ export default function Dashboard() {
       alert("Xatolik yuz berdi: " + error.message);
     } else {
       setNewMessage('');
-      // Xabarlarni yangilash
       const { data } = await supabase
         .from('messages')
         .select('*')
@@ -94,104 +99,127 @@ export default function Dashboard() {
     setSending(false);
   };
 
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    router.push('/login');
+  };
+
   if (loading) return <div className="min-h-screen bg-[#031028] text-white flex justify-center items-center">Yuklanmoqda...</div>;
 
   return (
     <div className="min-h-screen bg-[#031028] text-white p-4 pb-20">
       <div className="max-w-md mx-auto">
-        <h1 className="text-2xl font-bold mb-6">Mening buyumlarim</h1>
         
-        {/* Sizning chiroyli dizayningizdagi kartochkalar */}
-        <div className="space-y-6">
+        {/* Header */}
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-bold">📍 TopKey Kabineti</h1>
+          <button onClick={handleLogout} className="text-gray-400 hover:text-white text-sm">
+            Chiqish
+          </button>
+        </div>
+
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-3xl font-bold leading-tight">Mening<br/>buyumlarim</h2>
+          
+          {/* Yangi buyum qo'shish formasi */}
+          <form onSubmit={handleAddItem} className="flex flex-col gap-2 w-1/2">
+            <input
+              type="text"
+              value={newItemName}
+              onChange={(e) => setNewItemName(e.target.value)}
+              placeholder="Buyum nomi"
+              className="bg-[#0a192f] border border-gray-700 rounded-lg p-2 text-sm text-white outline-none focus:border-blue-500"
+            />
+            <button
+              type="submit"
+              disabled={adding}
+              className="bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg font-bold text-sm transition disabled:opacity-50"
+            >
+              {adding ? '...' : '+ Qo\'shish'}
+            </button>
+          </form>
+        </div>
+
+        {/* Buyumlar ro'yxati */}
+        <div className="space-y-4">
           {items.map((item) => (
-            <div key={item.id} className="bg-[#0a192f] rounded-3xl p-6 border border-gray-800 flex flex-col items-center relative shadow-xl">
+            <div key={item.id} className="bg-[#0a192f] rounded-2xl p-6 border border-gray-800 flex flex-col justify-center shadow-lg">
+              <h3 className="text-xl font-bold mb-2">{item.name}</h3>
+              <p className="text-gray-500 text-sm mb-4">ID: {item.id.slice(0, 8)}...</p>
               
-              {/* O'chirish tugmasi (Trash icon) */}
-              <button 
-                onClick={() => deleteItem(item.id)}
-                className="absolute top-4 right-4 bg-red-900/30 text-red-500 p-2 rounded-xl hover:bg-red-900/50 transition"
-              >
-                🗑️
-              </button>
-
-              <h2 className="text-2xl font-bold mb-4">{item.name}</h2>
-              
-              {/* QR Kod qismi (Oq fon ichida) */}
-              <div className="bg-white p-3 rounded-2xl mb-6 shadow-md">
-                <img 
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${window.location.origin}/item/${item.id}`} 
-                  alt="QR Code" 
-                  className="w-40 h-40" 
-                />
-              </div>
-
-              {/* Xabarlar va Sahifa tugmalari */}
-              <div className="flex w-full gap-3">
+              <div className="flex gap-2">
                 <button 
                   onClick={() => openChat(item)}
-                  className="flex-1 bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-semibold transition text-sm"
+                  className="flex-1 bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-semibold transition"
                 >
                   Xabarlar
                 </button>
                 <button 
                   onClick={() => window.open(`/item/${item.id}`, '_blank')}
-                  className="flex-1 bg-gray-600 hover:bg-gray-500 py-3 rounded-xl font-semibold transition text-sm"
+                  className="flex-1 bg-gray-800 hover:bg-gray-700 py-3 rounded-xl font-semibold transition border border-gray-700"
                 >
-                  Sahifa
+                  QR Kodni ko'rish
                 </button>
               </div>
             </div>
           ))}
 
           {items.length === 0 && (
-            <p className="text-center text-gray-400 mt-10">Sizda hali buyumlar yo'q.</p>
+            <div className="bg-[#0a192f] rounded-2xl p-8 border border-dashed border-gray-700 flex flex-col items-center text-center mt-4">
+              <span className="text-4xl mb-4">📦</span>
+              <h3 className="text-xl font-bold mb-2">Hozircha buyumlar yo'q</h3>
+              <p className="text-gray-400 text-sm mb-6">Birinchi buyumingizni qo'shing va unga QR kod biriktiring.</p>
+            </div>
           )}
         </div>
 
-        {/* CHAT OYNASI (Pastdan chiqadigan qism) */}
+        {/* CHAT OYNASI (Pastdan chiqadigan) */}
         {selectedItem && (
-          <div className="bg-[#0a192f] rounded-3xl border border-gray-700 p-5 mt-6 shadow-2xl">
-            <div className="flex justify-between items-center mb-4 border-b border-gray-800 pb-3">
-              <h3 className="text-xl font-bold">Chat</h3>
-              <button onClick={() => setSelectedItem(null)} className="text-gray-400 hover:text-white font-medium">
-                Yopish ✕
-              </button>
-            </div>
+          <div className="fixed inset-0 bg-black/80 flex justify-center items-end sm:items-center p-0 sm:p-4 z-50">
+            <div className="bg-[#0a192f] w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-gray-700 flex flex-col h-[85vh] sm:h-[70vh]">
+              
+              <div className="flex justify-between items-center p-5 border-b border-gray-800">
+                <h3 className="text-xl font-bold">{selectedItem.name} - Chat</h3>
+                <button onClick={() => setSelectedItem(null)} className="text-gray-400 hover:text-white text-xl font-bold">
+                  Yopish ✕
+                </button>
+              </div>
 
-            {/* Xabarlar chiqadigan joy */}
-            <div className="space-y-3 mb-4 max-h-60 overflow-y-auto pr-2">
-              {messages.length === 0 ? (
-                <p className="text-gray-500 text-center text-sm mt-4">Hali xabarlar yo'q</p>
-              ) : (
-                messages.map((msg) => (
-                  <div key={msg.id} className="bg-[#1a2b4c] p-3 rounded-2xl w-fit max-w-[85%] break-words text-sm text-gray-200">
-                    <p>{msg.content}</p>
-                  </div>
-                ))
-              )}
-            </div>
+              {/* Xabarlar ro'yxati */}
+              <div className="flex-1 overflow-y-auto p-5 space-y-3">
+                {messages.length === 0 ? (
+                  <p className="text-gray-500 text-center mt-10">Hali xabarlar yo'q</p>
+                ) : (
+                  messages.map((msg) => (
+                    <div key={msg.id} className="bg-[#112240] p-3 rounded-2xl w-fit max-w-[85%] break-words border border-gray-700">
+                      <p>{msg.content}</p>
+                    </div>
+                  ))
+                )}
+              </div>
 
-            {/* Xabar yozish qismi */}
-            <form onSubmit={handleSendMessage} className="flex gap-2">
-              <input
-                type="text"
-                value={newMessage}
-                onChange={(e) => setNewMessage(e.target.value)}
-                placeholder="Xabar yozing..."
-                className="flex-1 bg-[#031028] border border-gray-700 rounded-xl p-3 text-white outline-none focus:border-blue-500 text-sm"
-              />
-              <button
-                type="submit"
-                disabled={sending}
-                className="bg-blue-600 px-6 py-2 rounded-xl font-bold disabled:opacity-50 text-sm"
-              >
-                {sending ? '...' : 'Yuborish'}
-              </button>
-            </form>
+              {/* Xabar yozish qismi */}
+              <form onSubmit={handleSendMessage} className="p-4 border-t border-gray-800 flex gap-2">
+                <input
+                  type="text"
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                  placeholder="Javob yozing..."
+                  className="flex-1 bg-[#031028] border border-gray-700 rounded-xl p-3 text-white outline-none focus:border-blue-500"
+                />
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className="bg-blue-600 px-6 py-2 rounded-xl font-bold disabled:opacity-50"
+                >
+                  {sending ? '...' : 'Yuborish'}
+                </button>
+              </form>
+            </div>
           </div>
         )}
 
       </div>
     </div>
   );
-                    }
+                }
