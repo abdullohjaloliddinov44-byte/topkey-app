@@ -5,6 +5,7 @@ import Link from 'next/link';
 export default function Home() {
   return (
     <div className="min-h-screen bg-[#031028] text-white flex flex-col font-sans">
+      {/* Yuqori menyu */}
       <header className="flex justify-between items-center p-6">
         <div className="flex items-center gap-2">
           <span className="text-2xl">📍</span>
@@ -18,6 +19,7 @@ export default function Home() {
         </div>
       </header>
 
+      {/* Asosiy qism */}
       <main className="flex-1 flex flex-col justify-center px-6 md:px-20 mt-10 md:mt-0">
         <div className="max-w-2xl">
           <h1 className="text-5xl md:text-7xl font-extrabold leading-tight mb-6">
@@ -45,6 +47,16 @@ export default function Home() {
           </div>
         </div>
       </main>
+
+      {/* Pastki qism (Dekoratsiya) */}
+      <div className="flex justify-center mt-12 pb-0 overflow-hidden">
+        <div className="w-64 h-64 bg-[#0a192f] rounded-t-3xl border-t border-x border-gray-700 flex flex-col items-center pt-8 shadow-2xl">
+          <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mb-4 shadow-[0_0_15px_rgba(239,68,68,0.6)]">
+             <div className="w-2 h-8 bg-white rounded-full absolute mt-8"></div>
+          </div>
+          <span className="text-xl font-bold tracking-wider">TopKey</span>
+        </div>
+      </div>
     </div>
   );
-}
+        }
