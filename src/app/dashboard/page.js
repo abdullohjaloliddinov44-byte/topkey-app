@@ -12,7 +12,6 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
 
-  // Chat uchun holatlar
   const [selectedItem, setSelectedItem] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
@@ -60,7 +59,6 @@ export default function Dashboard() {
     setAdding(false);
   };
 
-  // BUYUMNI O'CHIRISH
   const deleteItem = async (itemId) => {
     if (!confirm("Rostdan ham bu buyumni o'chirmoqchimisiz? Unga tegishli xabarlar ham o'chadi.")) return;
     await supabase.from('messages').delete().eq('item_id', itemId);
@@ -73,7 +71,6 @@ export default function Dashboard() {
     }
   };
 
-  // XABARNI O'CHIRISH
   const deleteMessage = async (msgId) => {
     if (!confirm("Bu xabarni o'chirmoqchimisiz?")) return;
     const { error } = await supabase.from('messages').delete().eq('id', msgId);
@@ -165,7 +162,15 @@ export default function Dashboard() {
                 🗑️
               </button>
 
-              <h3 className="text-xl font-bold mb-4 mt-2">{item.name}</h3>
+              <div className="text-center mb-4 mt-2">
+                <h3 className="text-xl font-bold">{item.name}</h3>
+                <p className="text-xs text-gray-500 mt-1">
+                  Qo'shilgan: {new Date(item.created_at).toLocaleString('uz-UZ', {
+                    year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit'
+                  })}
+                </p>
+              </div>
               
               <div className="bg-white p-2 rounded-xl mb-6">
                 <img 
@@ -261,4 +266,4 @@ export default function Dashboard() {
       </div>
     </div>
   );
-                    }
+                }
