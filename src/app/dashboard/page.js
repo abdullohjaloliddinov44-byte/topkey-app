@@ -10,7 +10,7 @@ export default function Dashboard() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   
-  // Chat (Xabarlar) uchun holatlar
+  // Chat uchun holatlar
   const [selectedItem, setSelectedItem] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
@@ -40,10 +40,10 @@ export default function Dashboard() {
     setLoading(false);
   };
 
-  // Xabarlar oynasini ochish va xabarlarni yuklash
+  // Xabarlar oynasini ochish
   const openChat = async (item) => {
     setSelectedItem(item);
-    setMessages([]); // Eskisini tozalash
+    setMessages([]); 
     
     const { data, error } = await supabase
       .from('messages')
@@ -54,37 +54,26 @@ export default function Dashboard() {
     if (!error && data) setMessages(data);
   };
 
-  // Xabarni yuborish (Javob yozish) funksiyasi
+  // Javob yozish (Xabar yuborish)
   const handleSendMessage = async (e) => {
     e.preventDefault();
-    if (!newMessage.trim()) return alert("Xabar bo'sh!");
-    if (!selectedItem) return alert("Buyum tanlanmagan!");
+    if (!newMessage.trim() || !selectedItem) return;
 
     setSending(true);
-
-    // Bazaga yuborish
     const { error } = await supabase
       .from('messages')
-      .insert([
-        { 
-          item_id: selectedItem.id, 
-          content: newMessage 
-        }
-      ]);
+      .insert([{ item_id: selectedItem.id, content: newMessage }]);
 
     if (error) {
-      // Agar xato bo'lsa ko'rsatamiz
-      alert("Xatolik yuz berdi: " + error.message);
-      console.log(error);
+      alert("Xatolik: " + error.message);
     } else {
-      // Muvaffaqiyatli bo'lsa, inputni tozalaymiz va xabarlarni yangilaymiz
       setNewMessage('');
+      // Xabarlarni yangilash
       const { data } = await supabase
         .from('messages')
         .select('*')
         .eq('item_id', selectedItem.id)
         .order('created_at', { ascending: true });
-        
       if (data) setMessages(data);
     }
     setSending(false);
@@ -94,79 +83,91 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#031028] text-white p-4 pb-20">
-      <div className="max-w-md mx-auto space-y-4">
+      <div className="max-w-md mx-auto">
+        <h1 className="text-2xl font-bold mb-6">Mening buyumlarim</h1>
         
-        {/* Buyumlar ro'yxati */}
-        {items.map((item) => (
-          <div key={item.id} className="bg-[#0a192f] rounded-xl p-6 border border-gray-800 flex flex-col items-center">
-            <div className="w-full flex justify-between items-center mb-4">
-              <h2 className="text-2xl font-bold">{item.name}</h2>
-              <button className="bg-red-900/30 text-red-500 p-2 rounded-lg">🗑️</button>
-            </div>
-            
-            {/* QR kod joyi (Sizning kodingizdagidek) */}
-            <div className="bg-white p-2 rounded-lg mb-6">
-               <img src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${item.id}`} alt="QR" className="w-32 h-32" />
-            </div>
+        {/* Sizning chiroyli kartochkalaringiz */}
+        <div className="space-y-4">
+          {items.map((item) => (
+            <div key={item.id} className="bg-[#0a192f] rounded-2xl p-6 border border-gray-800 flex flex-col items-center relative shadow-lg">
+              
+              <h2 className="text-2xl font-bold mb-4">{item.name}</h2>
+              
+              {/* QR Kod qismi */}
+              <div className="bg-white p-3 rounded-xl mb-6">
+                <img 
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${window.location.origin}/item/${item.id}`} 
+                  alt="QR Code" 
+                  className="w-40 h-40" 
+                />
+              </div>
 
-            <div className="flex w-full gap-2">
-              <button 
-                onClick={() => openChat(item)}
-                className="flex-1 bg-blue-600 hover:bg-blue-500 py-3 rounded-lg font-semibold transition"
-              >
-                Xabarlar
-              </button>
-              <button className="flex-1 bg-gray-700 py-3 rounded-lg font-semibold">
-                Sahifa
-              </button>
+              {/* Tugmalar */}
+              <div className="flex w-full gap-3">
+                <button 
+                  onClick={() => openChat(item)}
+                  className="flex-1 bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-semibold transition"
+                >
+                  Xabarlar
+                </button>
+                <button 
+                  onClick={() => window.open(`/item/${item.id}`, '_blank')}
+                  className="flex-1 bg-gray-700 hover:bg-gray-600 py-3 rounded-xl font-semibold transition"
+                >
+                  Sahifa
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
 
-        {items.length === 0 && (
-          <p className="text-center text-gray-400 mt-10">Sizda hali buyumlar yo'q.</p>
-        )}
+          {items.length === 0 && (
+            <p className="text-center text-gray-400 mt-10">Sizda hali buyumlar yo'q.</p>
+          )}
+        </div>
 
-        {/* CHAT OYNASI (Faqat "Xabarlar" bosilganda chiqadi) */}
+        {/* CHAT OYNASI (Xabarlar bosilganda ochiladi) */}
         {selectedItem && (
-          <div className="bg-[#0a192f] rounded-xl border border-gray-800 p-4 mt-6">
-            <div className="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
-              <h3 className="text-xl font-bold">Chat ({selectedItem.name})</h3>
-              <button onClick={() => setSelectedItem(null)} className="text-gray-400 hover:text-white">
-                Yopish ✕
-              </button>
-            </div>
+          <div className="fixed inset-0 bg-black/80 flex justify-center items-end sm:items-center p-0 sm:p-4 z-50">
+            <div className="bg-[#0a192f] w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-gray-700 flex flex-col h-[85vh] sm:h-[70vh]">
+              
+              <div className="flex justify-between items-center p-4 border-b border-gray-800">
+                <h3 className="text-xl font-bold">{selectedItem.name} - Chat</h3>
+                <button onClick={() => setSelectedItem(null)} className="text-gray-400 text-2xl font-bold px-2">
+                  ✕
+                </button>
+              </div>
 
-            {/* Xabarlar chiqadigan joy */}
-            <div className="space-y-3 mb-4 max-h-60 overflow-y-auto pr-2">
-              {messages.length === 0 ? (
-                <p className="text-gray-500 text-center">Hali xabarlar yo'q</p>
-              ) : (
-                messages.map((msg) => (
-                  <div key={msg.id} className="bg-gray-800 p-3 rounded-lg w-fit max-w-[85%] break-words">
-                    <p>{msg.content}</p>
-                  </div>
-                ))
-              )}
-            </div>
+              {/* Xabarlar ro'yxati */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                {messages.length === 0 ? (
+                  <p className="text-gray-500 text-center mt-10">Hali xabarlar yo'q</p>
+                ) : (
+                  messages.map((msg) => (
+                    <div key={msg.id} className="bg-[#112240] p-3 rounded-xl w-fit max-w-[85%] break-words border border-gray-700">
+                      <p>{msg.content}</p>
+                    </div>
+                  ))
+                )}
+              </div>
 
-            {/* Xabar yozish qismi */}
-            <form onSubmit={handleSendMessage} className="flex gap-2">
-              <input
-                type="text"
-                value={newMessage}
-                onChange={(e) => setNewMessage(e.target.value)}
-                placeholder="Xabar yozing..."
-                className="flex-1 bg-[#031028] border border-gray-700 rounded-lg p-3 text-white outline-none focus:border-blue-500"
-              />
-              <button
-                type="submit"
-                disabled={sending}
-                className="bg-blue-600 px-6 py-2 rounded-lg font-bold disabled:opacity-50"
-              >
-                {sending ? '...' : 'Yuborish'}
-              </button>
-            </form>
+              {/* Xabar yozish qismi */}
+              <form onSubmit={handleSendMessage} className="p-4 border-t border-gray-800 flex gap-2">
+                <input
+                  type="text"
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                  placeholder="Javob yozing..."
+                  className="flex-1 bg-[#031028] border border-gray-700 rounded-xl p-3 text-white outline-none focus:border-blue-500"
+                />
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className="bg-blue-600 px-6 py-2 rounded-xl font-bold disabled:opacity-50"
+                >
+                  {sending ? '...' : 'Yuborish'}
+                </button>
+              </form>
+            </div>
           </div>
         )}
 
