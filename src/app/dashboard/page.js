@@ -79,7 +79,7 @@ export default function Dashboard() {
       .insert([{ item_id: selectedItem.id, content: newMessage }]);
 
     if (error) {
-      alert("Xatolik yuz berdi: " + error.message);
+      alert("Xatolik: " + error.message);
     } else {
       setNewMessage('');
       const { data } = await supabase
@@ -98,12 +98,9 @@ export default function Dashboard() {
     <div className="min-h-screen bg-[#031028] text-white p-4 pb-20">
       <div className="max-w-md mx-auto">
         
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">📍 TopKey Kabineti</h1>
-        </div>
-
-        <div className="flex justify-between items-end mb-6">
-          <h2 className="text-3xl font-bold leading-tight">Mening<br/>buyumlarim</h2>
+        {/* Sarlavha qismi */}
+        <div className="flex justify-between items-end mb-8 mt-6">
+          <h1 className="text-4xl font-bold leading-tight">Mening<br/>buyumlarim</h1>
           
           <form onSubmit={handleAddItem} className="flex flex-col gap-2 w-1/2">
             <input
@@ -111,42 +108,45 @@ export default function Dashboard() {
               value={newItemName}
               onChange={(e) => setNewItemName(e.target.value)}
               placeholder="Buyum nomi"
-              className="bg-[#0a192f] border border-gray-700 rounded-lg p-2 text-sm text-white outline-none focus:border-blue-500"
+              className="bg-[#0a192f] border border-gray-700 rounded-lg p-3 text-sm text-white outline-none focus:border-blue-500"
             />
             <button
               type="submit"
               disabled={adding}
-              className="bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg font-bold text-sm transition disabled:opacity-50"
+              className="bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-lg font-bold text-sm transition disabled:opacity-50"
             >
               {adding ? '...' : '+ Qo\'shish'}
             </button>
           </form>
         </div>
 
-        <div className="space-y-4">
+        {/* Buyumlar ro'yxati */}
+        <div className="space-y-6">
           {items.map((item) => (
-            <div key={item.id} className="bg-[#0a192f] rounded-2xl p-6 border border-gray-800 shadow-lg flex flex-col items-center">
-              <h3 className="text-xl font-bold mb-4">{item.name}</h3>
+            <div key={item.id} className="bg-[#0a192f] rounded-3xl p-6 border border-gray-800 shadow-xl flex flex-col items-center">
               
-              {/* QR KOD SHU YERDA */}
-              <div className="bg-white p-2 rounded-xl mb-6">
+              <h3 className="text-2xl font-bold mb-6">{item.name}</h3>
+              
+              {/* QR KOD */}
+              <div className="bg-white p-3 rounded-2xl mb-6 shadow-md">
                 <img 
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${window.location.origin}/item/${item.id}`} 
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${window.location.origin}/item/${item.id}`} 
                   alt="QR Code" 
-                  className="w-32 h-32" 
+                  className="w-40 h-40" 
                 />
               </div>
 
+              {/* Tugmalar */}
               <div className="flex gap-3 w-full">
                 <button 
                   onClick={() => openChat(item)}
-                  className="flex-1 bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-semibold transition text-sm"
+                  className="flex-1 bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-semibold transition"
                 >
                   Xabarlar
                 </button>
                 <button 
                   onClick={() => window.open(`/item/${item.id}`, '_blank')}
-                  className="flex-1 bg-gray-800 hover:bg-gray-700 py-3 rounded-xl font-semibold transition text-sm border border-gray-700"
+                  className="flex-1 bg-gray-700 hover:bg-gray-600 py-3 rounded-xl font-semibold transition"
                 >
                   Sahifa
                 </button>
@@ -163,6 +163,7 @@ export default function Dashboard() {
           )}
         </div>
 
+        {/* CHAT OYNASI */}
         {selectedItem && (
           <div className="fixed inset-0 bg-black/80 flex justify-center items-end sm:items-center p-0 sm:p-4 z-50">
             <div className="bg-[#0a192f] w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-gray-700 flex flex-col h-[85vh] sm:h-[70vh]">
@@ -204,7 +205,8 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+
       </div>
     </div>
   );
-                               }
+        }
