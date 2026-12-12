@@ -1,21 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import Link from 'next/link';
 
 export default function Login() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setMessage('');
+    setError(null);
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -23,64 +23,58 @@ export default function Login() {
     });
 
     if (error) {
-      setMessage('Xatolik: ' + error.message);
+      setError(error.message);
+      setLoading(false);
     } else {
+      // Muvaffaqiyatli bo'lsa Dashboard'ga o'tadi
       router.push('/dashboard');
     }
-    setLoading(false);
   };
 
   return (
-    <div className="min-h-screen bg-[#031028] flex items-center justify-center p-6 text-white">
-      <div className="w-full max-w-md bg-gray-900/50 p-8 rounded-2xl border border-gray-800 shadow-2xl">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold mb-2">Tizimga kirish</h1>
-          <p className="text-gray-400">TopKey hisobingizga kiring</p>
-        </div>
-        
-        {message && (
-          <div className="mb-4 p-3 bg-red-900/50 border border-red-700 rounded-lg text-sm text-center text-red-200">
-            {message}
-          </div>
-        )}
+    <div className="min-h-screen bg-[#031028] flex justify-center items-center p-4">
+      <div className="bg-[#0a192f] p-8 rounded-2xl w-full max-w-md border border-gray-800 shadow-xl">
+        <h2 className="text-3xl font-bold text-white text-center mb-2">Tizimga kirish</h2>
+        <p className="text-gray-400 text-center mb-6">TopKey hisobingizga kiring</p>
+
+        {error && <div className="bg-red-900/50 text-red-200 p-3 rounded-lg mb-4 text-sm">{error}</div>}
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
-            <input 
-              type="email" 
+            <label className="block text-sm font-medium text-gray-300 mb-1">Email</label>
+            <input
+              type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="email@example.com" 
-              className="w-full px-4 py-3 bg-[#031028] border border-gray-700 rounded-xl focus:outline-none focus:border-[#00E5FF]" 
               required
+              className="w-full bg-[#031028] border border-gray-700 text-white p-3 rounded-lg focus:outline-none focus:border-blue-500"
+              placeholder="email@example.com"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Parol</label>
-            <input 
-              type="password" 
+            <label className="block text-sm font-medium text-gray-300 mb-1">Parol</label>
+            <input
+              type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••" 
-              className="w-full px-4 py-3 bg-[#031028] border border-gray-700 rounded-xl focus:outline-none focus:border-[#00E5FF]" 
               required
+              className="w-full bg-[#031028] border border-gray-700 text-white p-3 rounded-lg focus:outline-none focus:border-blue-500"
+              placeholder="••••••••"
             />
           </div>
-          
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={loading}
-            className="w-full py-3 bg-[#007AFF] hover:bg-blue-600 rounded-xl font-bold transition mt-4 disabled:opacity-50"
+            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg transition disabled:opacity-50"
           >
             {loading ? 'Kirilmoqda...' : 'Kirish'}
           </button>
         </form>
 
         <p className="text-center text-gray-400 mt-6 text-sm">
-          Akkauntingiz yo'qmi? <Link href="/register" className="text-[#00E5FF] hover:underline">Ro'yxatdan o'tish</Link>
+          Akkauntingiz yo'qmi? <Link href="/register" className="text-blue-400 hover:underline">Ro'yxatdan o'tish</Link>
         </p>
       </div>
     </div>
   );
-    }
+}
