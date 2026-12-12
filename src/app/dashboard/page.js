@@ -12,7 +12,6 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
 
-  // Chat uchun
   const [selectedItem, setSelectedItem] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
@@ -126,11 +125,19 @@ export default function Dashboard() {
 
         <div className="space-y-4">
           {items.map((item) => (
-            <div key={item.id} className="bg-[#0a192f] rounded-2xl p-6 border border-gray-800 shadow-lg">
-              <h3 className="text-xl font-bold mb-1">{item.name}</h3>
-              <p className="text-gray-500 text-sm mb-4">ID: {item.id.slice(0, 8)}...</p>
+            <div key={item.id} className="bg-[#0a192f] rounded-2xl p-6 border border-gray-800 shadow-lg flex flex-col items-center">
+              <h3 className="text-xl font-bold mb-4">{item.name}</h3>
               
-              <div className="flex gap-3">
+              {/* QR KOD SHU YERDA */}
+              <div className="bg-white p-2 rounded-xl mb-6">
+                <img 
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${window.location.origin}/item/${item.id}`} 
+                  alt="QR Code" 
+                  className="w-32 h-32" 
+                />
+              </div>
+
+              <div className="flex gap-3 w-full">
                 <button 
                   onClick={() => openChat(item)}
                   className="flex-1 bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-semibold transition text-sm"
@@ -200,4 +207,4 @@ export default function Dashboard() {
       </div>
     </div>
   );
-    }
+                               }
