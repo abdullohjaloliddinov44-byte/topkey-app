@@ -201,7 +201,6 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* CHAT OYNASI */}
         {selectedItem && (
           <div className="fixed inset-0 bg-black/80 flex justify-center items-end sm:items-center p-0 sm:p-4 z-50">
             <div className="bg-[#0a192f] w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-gray-700 flex flex-col h-[85vh] sm:h-[70vh]">
@@ -225,8 +224,14 @@ export default function Dashboard() {
                       >
                         🗑️
                       </button>
-                      <div className="bg-[#112240] p-3 rounded-2xl max-w-[85%] break-words border border-gray-700">
+                      <div className="bg-[#112240] p-3 rounded-2xl max-w-[85%] break-words border border-gray-700 flex flex-col">
                         <p>{msg.content}</p>
+                        <span className="text-[10px] text-gray-400 mt-1 text-right">
+                          {new Date(msg.created_at).toLocaleString('uz-UZ', {
+                            year: 'numeric', month: '2-digit', day: '2-digit',
+                            hour: '2-digit', minute: '2-digit'
+                          })}
+                        </span>
                       </div>
                     </div>
                   ))
@@ -256,4 +261,4 @@ export default function Dashboard() {
       </div>
     </div>
   );
-}
+                    }
