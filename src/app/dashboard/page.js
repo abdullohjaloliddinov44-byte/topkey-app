@@ -60,21 +60,27 @@ export default function Dashboard() {
     setAdding(false);
   };
 
-  // BUYUMNI O'CHIRISH FUNKSIYASI
+  // BUYUMNI O'CHIRISH
   const deleteItem = async (itemId) => {
     if (!confirm("Rostdan ham bu buyumni o'chirmoqchimisiz? Unga tegishli xabarlar ham o'chadi.")) return;
-
-    // Avval buyumga tegishli xabarlarni o'chiramiz (agar foreign key cascade bo'lmasa)
     await supabase.from('messages').delete().eq('item_id', itemId);
-    
-    // Keyin buyumni o'chiramiz
     const { error } = await supabase.from('items').delete().eq('id', itemId);
-    
     if (!error) {
       setItems(items.filter(item => item.id !== itemId));
-      if (selectedItem?.id === itemId) setSelectedItem(null); // Agar chat ochiq bo'lsa yopamiz
+      if (selectedItem?.id === itemId) setSelectedItem(null);
     } else {
       alert("O'chirishda xatolik: " + error.message);
+    }
+  };
+
+  // XABARNI O'CHIRISH
+  const deleteMessage = async (msgId) => {
+    if (!confirm("Bu xabarni o'chirmoqchimisiz?")) return;
+    const { error } = await supabase.from('messages').delete().eq('id', msgId);
+    if (!error) {
+      setMessages(messages.filter(msg => msg.id !== msgId));
+    } else {
+      alert("Xabarni o'chirishda xatolik: " + error.message);
     }
   };
 
@@ -152,18 +158,15 @@ export default function Dashboard() {
           {items.map((item) => (
             <div key={item.id} className="bg-[#0a192f] rounded-2xl p-6 border border-gray-800 shadow-lg flex flex-col items-center relative">
               
-              {/* O'chirish tugmasi */}
               <button 
                 onClick={() => deleteItem(item.id)}
                 className="absolute top-4 right-4 bg-red-900/30 text-red-500 p-2 rounded-xl hover:bg-red-900/50 transition"
-                title="O'chirish"
               >
                 🗑️
               </button>
 
               <h3 className="text-xl font-bold mb-4 mt-2">{item.name}</h3>
               
-              {/* QR KOD */}
               <div className="bg-white p-2 rounded-xl mb-6">
                 <img 
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${window.location.origin}/item/${item.id}`} 
@@ -198,6 +201,7 @@ export default function Dashboard() {
           )}
         </div>
 
+        {/* CHAT OYNASI */}
         {selectedItem && (
           <div className="fixed inset-0 bg-black/80 flex justify-center items-end sm:items-center p-0 sm:p-4 z-50">
             <div className="bg-[#0a192f] w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-gray-700 flex flex-col h-[85vh] sm:h-[70vh]">
@@ -213,8 +217,17 @@ export default function Dashboard() {
                   <p className="text-gray-500 text-center mt-10">Hali xabarlar yo'q</p>
                 ) : (
                   messages.map((msg) => (
-                    <div key={msg.id} className="bg-[#112240] p-3 rounded-2xl w-fit max-w-[85%] break-words border border-gray-700">
-                      <p>{msg.content}</p>
+                    <div key={msg.id} className="flex items-start gap-2 w-full justify-end">
+                      <button 
+                        onClick={() => deleteMessage(msg.id)}
+                        className="text-red-500 hover:text-red-400 text-sm mt-2"
+                        title="O'chirish"
+                      >
+                        🗑️
+                      </button>
+                      <div className="bg-[#112240] p-3 rounded-2xl max-w-[85%] break-words border border-gray-700">
+                        <p>{msg.content}</p>
+                      </div>
                     </div>
                   ))
                 )}
@@ -243,4 +256,4 @@ export default function Dashboard() {
       </div>
     </div>
   );
-        }
+}
