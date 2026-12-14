@@ -18,16 +18,14 @@ export default function Login() {
     setError(null);
 
     const { error } = await supabase.auth.signInWithPassword({
-      email: email,
-      password: password,
+      email,
+      password,
     });
 
     if (error) {
-      // Xatoni ekranga chiqaradi
       setError(error.message);
       setLoading(false);
     } else {
-      // Muvaffaqiyatli bo'lsa Dashboardga o'tadi
       router.push('/dashboard');
     }
   };
@@ -38,7 +36,6 @@ export default function Login() {
         <h2 className="text-3xl font-bold text-white text-center mb-2">Tizimga kirish</h2>
         <p className="text-gray-400 text-center mb-6">TopKey hisobingizga kiring</p>
 
-        {/* Xato bo'lsa shu yerda qizil yozuv chiqadi */}
         {error && (
           <div className="bg-red-900/50 border border-red-500 text-red-200 p-3 rounded-lg mb-4 text-sm text-center">
             {error}
@@ -68,6 +65,14 @@ export default function Login() {
               placeholder="••••••••"
             />
           </div>
+          
+          {/* PAROLNI TIKLASH HAVOLASI SHU YERDA */}
+          <div className="text-right">
+            <Link href="/forgot-password" className="text-sm text-blue-400 hover:text-blue-300 hover:underline">
+              Parolni unutdingizmi?
+            </Link>
+          </div>
+
           <button
             type="submit"
             disabled={loading}
@@ -83,4 +88,4 @@ export default function Login() {
       </div>
     </div>
   );
-                }
+          }
