@@ -96,9 +96,15 @@ export default function Dashboard() {
     e.preventDefault();
     if (!newMessage.trim() || !selectedItem) return;
     setSending(true);
+    
+    // Yuborayotganda sender_id ni ham qo'shamiz (kim yuborayotganini bilish uchun)
     const { error } = await supabase
       .from('messages')
-      .insert([{ item_id: selectedItem.id, content: newMessage }]);
+      .insert([{ 
+        item_id: selectedItem.id, 
+        content: newMessage,
+        sender_id: user.id 
+      }]);
 
     if (error) {
       alert("Xatolik: " + error.message);
@@ -220,26 +226,43 @@ export default function Dashboard() {
                 {messages.length === 0 ? (
                   <p className="text-gray-500 text-center mt-10">Hali xabarlar yo'q</p>
                 ) : (
-                  messages.map((msg) => (
-                    <div key={msg.id} className="flex items-start gap-2 w-full justify-end">
-                      <button 
-                        onClick={() => deleteMessage(msg.id)}
-                        className="text-red-500 hover:text-red-400 text-sm mt-2"
-                        title="O'chirish"
-                      >
-                        🗑️
-                      </button>
-                      <div className="bg-[#112240] p-3 rounded-2xl max-w-[85%] break-words border border-gray-700 flex flex-col">
-                        <p>{msg.content}</p>
-                        <span className="text-[10px] text-gray-400 mt-1 text-right">
-                          {new Date(msg.created_at).toLocaleString('uz-UZ', {
-                            year: 'numeric', month: '2-digit', day: '2-digit',
-                            hour: '2-digit', minute: '2-digit'
-                          })}
-                        </span>
+                  messages.map((msg) => {
+                    // Agar xabar men (user) yuborgan bo'lsam
+                    const isMe = msg.sender_id === user?.id;
+                    
+                    return (
+                      <div key={msg.id} className={`flex items-start gap-2 w-full ${isMe ? 'justify-end' : 'justify-start'}`}>
+                        
+                        {!isMe && (
+                          <button 
+                            onClick={() => deleteMessage(msg.id)}
+                            className="text-red-500 hover:text-red-400 text-sm mt-2"
+                          >
+                            🗑️
+                          </button>
+                        )}
+
+                        <div className={`p-3 rounded-2xl max-w-[85%] break-words border flex flex-col ${isMe ? 'bg-blue-600 border-blue-500 text-white' : 'bg-[#112240] border-gray-700 text-gray-200'}`}>
+                          <p>{msg.content}</p>
+                          <span className={`text-[10px] mt-1 ${isMe ? 'text-blue-200 text-right' : 'text-gray-400 text-left'}`}>
+                            {new Date(msg.created_at).toLocaleString('uz-UZ', {
+                              year: 'numeric', month: '2-digit', day: '2-digit',
+                              hour: '2-digit', minute: '2-digit'
+                            })}
+                          </span>
+                        </div>
+
+                        {isMe && (
+                          <button 
+                            onClick={() => deleteMessage(msg.id)}
+                            className="text-red-500 hover:text-red-400 text-sm mt-2"
+                          >
+                            🗑️
+                          </button>
+                        )}
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
 
@@ -266,4 +289,4 @@ export default function Dashboard() {
       </div>
     </div>
   );
-                }
+    }
